@@ -77,37 +77,24 @@ export default function App() {
     setBusinesses(updated);
   }
 
-
-
   function addTransaction(index, type) {
     const amount = Number(prompt("Enter amount"));
 
-    if (!amount) return;
+    if (!amount || amount <= 0) return;
 
-    const updated = [...businesses];
-
-    updated[index].transactions.push({
-      type,
-      amount
+    const updated = businesses.map((business, i) => {
+      if (i !== index) return business;
+      return {
+        ...business,
+        transactions: [
+          ...business.transactions,
+          { type, amount }
+        ]
+      };
     });
 
     setBusinesses(updated);
   }
-
-
-
-  function addBusiness() {
-    const name = prompt("Enter business name");
-
-    if (!name) return;
-
-    setBusinesses([
-      ...businesses,
-      { name, transactions: [] }
-    ]);
-  }
-
-
 
   function calculateBusiness(business) {
 
@@ -164,8 +151,12 @@ export default function App() {
       };
     });
 
-    const best = statsList.reduce((a,b)=> a.profit > b.profit ? a : b);
-    const worst = statsList.reduce((a,b)=> a.profit < b.profit ? a : b);
+    const best = statsList.length > 0
+      ? statsList.reduce((a,b)=> a.profit > b.profit ? a : b)
+      : { name: "None", profit: 0 };
+    const worst = statsList.length > 0
+      ? statsList.reduce((a,b)=> a.profit < b.profit ? a : b)
+      : { name: "None", profit: 0 };
 
     const totalRevenue = statsList.reduce((sum,b)=>sum+b.revenue,0);
     const totalExpenses = statsList.reduce((sum,b)=>sum+b.expenses,0);
